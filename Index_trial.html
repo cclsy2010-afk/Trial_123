@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工地安全及香港相關法例練習題</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <style>
+        body { padding: 20px; }
+        .timer { font-weight: bold; color: red; }
+        .review { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="text-center mb-4">工地安全及香港相關法例練習題</h1>
+        <div id="quiz" class="card">
+            <div class="card-body">
+                <h5 id="question" class="card-title"></h5>
+                <div id="options" class="list-group"></div>
+                <p class="mt-3">剩餘時間: <span id="timer" class="timer">30</span> 秒</p>
+                <button id="next" class="btn btn-primary mt-3" disabled>下一題</button>
+            </div>
+        </div>
+        <div id="review" class="review mt-5">
+            <h2>測驗結果</h2>
+            <p>總分: <span id="score"></span></p>
+            <div id="answers"></div>
+        </div>
+    </div>
+
+    <script>
+        const allQuestions = [
+            { question: "根據《建築地盤(安全)規例》，承建商須確保無幾歲以下的人受僱進行建築工程，除非符合特定條件？", options: ["A. 16歲", "B. 18歲", "C. 20歲", "D. 21歲"], correct: "B" },
+            { question: "在高處工作時，如果從高度不少於多少米有墮下風險，須提供合適的工作平台？", options: ["A. 1米", "B. 2米", "C. 3米", "D. 4米"], correct: "B" },
+            { question: "挖掘工程須每週由合資格人士檢查並填寫哪個表格？", options: ["A. 表格一", "B. 表格二", "C. 表格三", "D. 表格四"], correct: "D" },
+            { question: "建築地盤內僱有50名或以上工人，須設有什麼設施？", options: ["A. 休息室", "B. 急救箱", "C. 安全委員會", "D. 以上皆是"], correct: "D" },
+            { question: "根據《建築地盤(安全)規例》，工作平台木板的厚度最少為多少毫米？", options: ["A. 20毫米", "B. 25毫米", "C. 30毫米", "D. 35毫米"], correct: "B" },
+            { question: "密閉空間工作須遵守哪項規定？", options: ["A. 風險評估", "B. 工作許可證", "C. 個人防護裝備", "D. 以上皆是"], correct: "D" },
+            { question: "高處工作的棚架須多久檢查一次？", options: ["A. 每天", "B. 每週", "C. 每月", "D. 每年"], correct: "B" },
+            { question: "所有進行建築工程的工人必須持有什麼？", options: ["A. 平安咭", "B. 駕駛執照", "C. 身份證", "D. 以上皆是"], correct: "A" },
+            { question: "挖掘工程的安全措施包括什麼？", options: ["A. 支撐系統", "B. 照明", "C. 通風", "D. 以上皆是"], correct: "D" },
+            { question: "事故報告須向哪個部門呈報？", options: ["A. 勞工處", "B. 屋宇署", "C. 消防處", "D. 警方"], correct: "A" },
+            { question: "安全帶的使用適用於什麼情況？", options: ["A. 高處工作", "B. 挖掘工程", "C. 密閉空間", "D. 以上皆是"], correct: "A" },
+            { question: "建築地盤須提供什麼給工人？", options: ["A. 安全帽", "B. 安全鞋", "C. 手套", "D. 以上皆是"], correct: "D" },
+            { question: "噪音規例適用於什麼？", options: ["A. 工廠", "B. 建築地盤", "C. 辦公室", "D. 以上皆是"], correct: "B" },
+            { question: "起重機械須由誰檢查？", options: ["A. 合資格人士", "B. 工人", "C. 僱主", "D. 任何人"], correct: "A" },
+            { question: "防火措施包括什麼？", options: ["A. 滅火器", "B. 煙霧探測器", "C. 緊急出口", "D. 以上皆是"], correct: "D" },
+            { question: "進入密閉空間前須做什麼？", options: ["A. 氣體測試", "B. 通風", "C. 穿戴裝備", "D. 以上皆是"], correct: "D" },
+            { question: "建築地盤的安全管理制度由誰負責？", options: ["A. 承建商", "B. 工人", "C. 政府", "D. 顧問"], correct: "A" },
+            { question: "違反安全規例的罰款最高為多少級？", options: ["A. 3級", "B. 4級", "C. 5級", "D. 6級"], correct: "C" },
+            { question: "工作平台須有什麼安全設施？", options: ["A. 護欄", "B. 底護板", "C. 梯子", "D. 以上皆是"], correct: "D" },
+            { question: "挖掘深度超過多少米須有支撐？", options: ["A. 1米", "B. 1.2米", "C. 1.5米", "D. 2米"], correct: "B" },
+            { question: "安全培訓適用於誰？", options: ["A. 新員工", "B. 所有員工", "C. 管理層", "D. 以上皆是"], correct: "D" },
+            { question: "電氣安全包括什麼？", options: ["A. 接地", "B. 絕緣", "C. 斷路器", "D. 以上皆是"], correct: "D" },
+            { question: "化學品處理須遵守什麼？", options: ["A. 標籤", "B. 儲存", "C. 處理程序", "D. 以上皆是"], correct: "D" },
+            { question: "緊急程序包括什麼？", options: ["A. 疏散計劃", "B. 急救", "C. 報告", "D. 以上皆是"], correct: "D" },
+            { question: "棚架高度超過多少米須有設計圖？", options: ["A. 5米", "B. 10米", "C. 15米", "D. 20米"], correct: "C" },
+            { question: "個人防護裝備由誰提供？", options: ["A. 工人", "B. 僱主", "C. 政府", "D. 供應商"], correct: "B" },
+            { question: "照明要求適用於什麼區域？", options: ["A. 工作區", "B. 通道", "C. 儲存區", "D. 以上皆是"], correct: "D" },
+            { question: "吊運物料須使用什麼？", options: ["A. 繩索", "B. 吊籃", "C. 安全鉤", "D. 以上皆是"], correct: "D" },
+            { question: "地盤平整工程的分判層數最多為多少？", options: ["A. 1層", "B. 2層", "C. 3層", "D. 無限制"], correct: "B" },
+            { question: "安全委員會的職責是什麼？", options: ["A. 監察安全", "B. 培訓", "C. 調查事故", "D. 以上皆是"], correct: "D" },
+            { question: "密閉空間的危害包括什麼？", options: ["A. 缺氧", "B. 有毒氣體", "C. 爆炸", "D. 以上皆是"], correct: "D" },
+            { question: "建築地盤須張貼什麼？", options: ["A. 安全告示", "B. 緊急電話", "C. 規例", "D. 以上皆是"], correct: "D" },
+            { question: "起重裝置的檢查頻率是多少？", options: ["A. 每天", "B. 每週", "C. 每月", "D. 每年"], correct: "D" },
+            { question: "防火門的要求是什麼？", options: ["A. 自閉", "B. 耐火", "C. 標示", "D. 以上皆是"], correct: "D" },
+            { question: "手持工具的安全使用包括什麼？", options: ["A. 檢查", "B. 正確使用", "C. 儲存", "D. 以上皆是"], correct: "D" },
+            { question: "噪音水平超過多少分貝須提供耳塞？", options: ["A. 80 dB", "B. 85 dB", "C. 90 dB", "D. 95 dB"], correct: "B" },
+            { question: "梯子使用時的角度應為多少？", options: ["A. 45度", "B. 60度", "C. 75度", "D. 90度"], correct: "C" },
+            { question: "安全網適用於什麼高度？", options: ["A. 2米以上", "B. 5米以上", "C. 10米以上", "D. 無要求"], correct: "A" },
+            { question: "事故調查由誰進行？", options: ["A. 僱主", "B. 勞工處", "C. 警方", "D. 以上皆是"], correct: "D" },
+            { question: "環保措施在建築地盤包括什麼？", options: ["A. 廢物管理", "B. 噪音控制", "C. 塵埃控制", "D. 以上皆是"], correct: "D" },
+            { question: "培訓記錄須保存多久？", options: ["A. 1年", "B. 2年", "C. 3年", "D. 5年"], correct: "C" },
+            { question: "密閉空間工作的許可證有效期是多少？", options: ["A. 8小時", "B. 12小時", "C. 24小時", "D. 48小時"], correct: "A" },
+            { question: "高處工作的風險評估包括什麼？", options: ["A. 高度", "B. 天氣", "C. 設備", "D. 以上皆是"], correct: "D" },
+            { question: "安全帽的顏色代表什麼？", options: ["A. 職位", "B. 無意義", "C. 安全等級", "D. 品牌"], correct: "A" },
+            { question: "挖掘工程的照明要求是什麼？", options: ["A. 足夠", "B. 防水", "C. 防爆", "D. 以上皆是"], correct: "D" },
+            { question: "工地安全手冊的目的是什麼？", options: ["A. 指引", "B. 法律豁免", "C. 記錄", "D. 裝飾"], correct: "A" },
+            { question: "違反密閉空間規例的後果是什麼？", options: ["A. 罰款", "B. 停工", "C. 刑事責任", "D. 以上皆是"], correct: "D" },
+            { question: "建築地盤的進出口須有什麼？", options: ["A. 門衛", "B. 標示", "C. 照明", "D. 以上皆是"], correct: "D" },
+            { question: "起重操作員須持有什麼證書？", options: ["A. 平安咭", "B. 操作證", "C. 駕駛執照", "D. 以上皆是"], correct: "B" },
+            { question: "安全審查的頻率是多少？", options: ["A. 每天", "B. 每週", "C. 每月", "D. 每年"], correct: "C" }
+        ];
+
+        let selectedQuestions = [];
+        let currentQuestion = 0;
+        let score = 0;
+        let timerInterval;
+        let userAnswers = [];
+        let correctAnswers = [];
+
+        function shuffle(array) {
+            return array.sort(() => Math.random() - 0.5);
+        }
+
+        function startQuiz() {
+            selectedQuestions = shuffle(allQuestions).slice(0, 20);
+            selectedQuestions.forEach(q => {
+                const shuffledOptions = shuffle(q.options.slice());
+                const correctIndex = shuffledOptions.indexOf(q.options[q.options.indexOf(q.correct.replace(/[A-D]\. /, ''))]);
+                q.shuffledOptions = shuffledOptions;
+                q.shuffledCorrect = String.fromCharCode(65 + correctIndex); // A, B, C, D
+            });
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            clearInterval(timerInterval);
+            if (currentQuestion >= selectedQuestions.length) {
+                endQuiz();
+                return;
+            }
+            const q = selectedQuestions[currentQuestion];
+            document.getElementById('question').innerText = `${currentQuestion + 1}. ${q.question}`;
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = '';
+            q.shuffledOptions.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.classList.add('list-group-item', 'list-group-item-action');
+                btn.innerText = `${String.fromCharCode(65 + index)}. ${opt.replace(/[A-D]\. /, '')}`;
+                btn.onclick = () => selectAnswer(String.fromCharCode(65 + index));
+                optionsDiv.appendChild(btn);
+            });
+            document.getElementById('next').disabled = true;
+            startTimer();
+        }
+
+        function startTimer() {
+            let time = 30;
+            document.getElementById('timer').innerText = time;
+            timerInterval = setInterval(() => {
+                time--;
+                document.getElementById('timer').innerText = time;
+                if (time <= 0) {
+                    clearInterval(timerInterval);
+                    selectAnswer(null); // 逾時視為錯
+                }
+            }, 1000);
+        }
+
+        function selectAnswer(choice) {
+            clearInterval(timerInterval);
+            const q = selectedQuestions[currentQuestion];
+            userAnswers.push(choice);
+            correctAnswers.push(q.shuffledCorrect);
+            if (choice === q.shuffledCorrect) {
+                score += 5;
+            }
+            document.getElementById('next').disabled = false;
+        }
+
+        document.getElementById('next').onclick = () => {
+            currentQuestion++;
+            loadQuestion();
+        };
+
+        function endQuiz() {
+            document.getElementById('quiz').style.display = 'none';
+            const review = document.getElementById('review');
+            review.style.display = 'block';
+            document.getElementById('score').innerText = score;
+            const answersDiv = document.getElementById('answers');
+            selectedQuestions.forEach((q, index) => {
+                const div = document.createElement('div');
+                div.classList.add('mb-3');
+                div.innerHTML = `<h5>${index + 1}. ${q.question}</h5>
+                                 <p>您的答案: ${userAnswers[index] || '無'} (${q.shuffledOptions[userAnswers[index] ? userAnswers[index].charCodeAt(0) - 65 : '']})</p>
+                                 <p>正確答案: ${correctAnswers[index]} (${q.shuffledOptions[correctAnswers[index].charCodeAt(0) - 65]})</p>`;
+                answersDiv.appendChild(div);
+            });
+        }
+
+        startQuiz();
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+</body>
+</html>
